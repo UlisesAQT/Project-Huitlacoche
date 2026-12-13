@@ -1,7 +1,7 @@
 # Foodie: Dev Notes
 
 These are my notes for later. They cover how I write code in this project, plus a to-do list of speed (Big O), bug, and cleanup fixes.
-Recorded 2026-10-06. Last updated 2026-12-13, after the folder restructure (PR #1). Items marked ✅ are done.
+Recorded 2026-10-06. Last updated 2026-12-13, after the folder restructure (PR #1), dependency fixes (PR #2) and lint cleanup (PR #3). Items marked ✅ are done.
 
 ---
 
@@ -24,6 +24,12 @@ docs/ERD.drawio          data diagram
 - Component files are PascalCase and match the component name (`FoodCard.jsx`). Everything else is camelCase (`foodSlice.js`, `units.js`). Folders are lowercase.
 - Keep `.jsx` in `import App from "./App.jsx"` so it can't get mixed up with the `app/` folder.
 - My Mac ignores upper/lowercase in names. To rename `Foo` → `foo`, go through a temp name: `git mv Foo foo-tmp && git mv foo-tmp foo`.
+
+**Tools**
+- Node 22 (see `.nvmrc`). If a terminal shows another version, run `nvm use`.
+- `npm run lint` should show 0 problems before every commit.
+- Testing in the app changes `server/data.json`. Before committing, stop the server and run `git restore server/data.json`, unless I meant to change the sample data.
+- Every change goes on its own branch → PR → merge. Only delete a branch *after* it's merged (`git branch -d` refuses if it isn't, so don't force it with `-D`).
 
 **Components**
 - Written as arrow functions: `const FoodCard = ({ food, edit }) => { ... }`
@@ -63,8 +69,7 @@ docs/ERD.drawio          data diagram
 
 3. **Detail page finds the item with `.find()`**, which is O(n). That's fine for now. Once the real backend (Flask/Postgres) is in place and the list gets big, look at Redux Toolkit's `createEntityAdapter`. It stores items by id, so finding one is O(1).
 
-4. **Unused work on every render**. `categories` in `pages/FoodInventoryPage.jsx` builds a Set every render, but `CategoryFilter` never uses it.
-   - **Fix:** delete it, or use it to build the dropdown options.
+4. ✅ **Unused work on every render**. `categories` in `pages/FoodInventoryPage.jsx` built a Set every render that nothing used. Deleted (PR #3).
 
 5. **Filter cleanup** in `pages/FoodInventoryPage.jsx`. Lowercase `selectedCategory` once, outside the loop. Also remove `|| []`, because `.filter()` always returns an array.
 
@@ -73,18 +78,19 @@ docs/ERD.drawio          data diagram
 7. ✅ **Edits and +/- quantity changes aren't saved to the server.** Fixed with an `updateFood` PUT thunk (commits 7e03866, f943d20).
 8. ✅ **`foodGrid.jsx` is broken and unused.** Deleted (commit 4aa56e9).
 9. ✅ **`fetchFood` doesn't check `response.ok`.** Added the check (commit 4aa56e9).
-30. **`useEffect` sets state in `features/food/FoodCard.jsx` (lines 23–27).** Lint flags `react-hooks/set-state-in-effect`: calling `setEditableFood` inside the effect causes an extra render, and the dependency list is missing `name`, `category`, etc. *(added 2026-12-13)*
-    - Plan this one before fixing it. There are a few ways to do it (e.g. reset the form when edit mode starts, or use a `key`).
+30. ✅ **`useEffect` set state in `FoodCard.jsx`.** The card kept a second copy of the item (`editableFood`) and needed a `useEffect` to keep it in sync. Removed the copy, so the edit inputs now read from `food` and call `onUpdate`. There's one copy (FoodList's `tempInventory`) and no effect (PR #3).
+31. **Adding food while in Edit Inv mode wipes unsaved edits.** `FoodList` has a `useEffect` that resets `tempInventory` whenever `foodData` changes, and adding an item changes `foodData`. *(added 2026-12-13)*
+    - Possible fixes: hide or disable **+ Add Food** while editing, or only reset `tempInventory` when not in edit mode. Plan it first.
 
 ### Cleanup
 10. The category dropdown options are copy-pasted in 4 files (`AddFoodModal`, `CategoryFilter`, `FoodCard`, `FoodCardDetailPage`). Make a `CATEGORIES` constant like `UNITS` and `.map()` over it.
-11. Remove unused code (`npm run lint` lists these):
-    - the `adjustQuantity` reducer in `foodSlice.js`
+11. Remove unused code:
+    - the `adjustQuantity` reducer in `foodSlice.js`. Nothing dispatches it anymore, but lint can't tell because it's still exported. **← only piece left**
     - ✅ the commented-out `inventorySlice.js` (deleted in the restructure)
-    - in `FoodCard.jsx`: `nanoid`, `fetchFood`, `adjustQuantity`, `useRef`, and the `editing` state
-    - `useSelector` in `FoodList.jsx`
-    - `useState` and the `categories` prop in `CategoryFilter.jsx`
-    - the `modalOpen` prop in `AddFoodModal.jsx`
+    - ✅ in `FoodCard.jsx`: `nanoid`, `fetchFood`, `adjustQuantity`, `useRef`, and the `editing` state (PR #3)
+    - ✅ `useSelector` in `FoodList.jsx` (PR #3)
+    - ✅ `useState` and the `categories` prop in `CategoryFilter.jsx` (PR #3)
+    - ✅ the `modalOpen` prop in `AddFoodModal.jsx` (PR #3)
     - ✅ the reactstrap imports in Header (commit 32644ad)
 12. Remove leftover `console.log`s in `FoodList.jsx` (one is inside the JSX), `FoodInventoryPage.jsx`, and `FoodCardDetailPage.jsx`.
 13. `AddFoodModal.jsx` writes the empty form twice. Use `useState(initialFormState)` instead.
@@ -96,7 +102,7 @@ docs/ERD.drawio          data diagram
 ## Part 3: Making it scalable (the bigger picture)
 
 Goal: a codebase that stays clean as it grows, and that I understand because I wrote it.
-**Suggested order now:** lint cleanup (#11, #12, #30) → `CATEGORIES` constant (#10) → API address in one place (#18) → start testing (#29).
+**Suggested order now:** CI + security checks (#32) → remove `console.log`s (#12) → `CATEGORIES` constant (#10) → API address in one place (#18) → start testing (#29).
 
 ### 3A. Structure
 
@@ -129,6 +135,18 @@ Goal: a codebase that stays clean as it grows, and that I understand because I w
 26. ✅ **Remove unused dependencies.** Done (commit 32644ad). The old Express server was deleted in the restructure too.
 27. **Run `npm run lint` before each commit.** ESLint is already set up and catches unused imports.
 28. **One fix per commit,** with a message that says *why* (e.g. "make bulk save O(n) with one reducer"). A clean history is great to show in interviews.
+32. **Automatic checks on every push and PR** *(planned 2026-12-13)*
+    - ✅ Get to green first (PR #2 + PR #3):
+      - `npm ci` works again (`@types/react` back to 18 to match React 18)
+      - Node 22
+      - React Router 6 → 7
+      - `npm audit` shows 0 vulnerabilities
+      - lint shows 0 problems
+    - GitHub settings (clicks only): secret scanning + push protection, Dependabot alerts + security updates, CodeQL.
+    - `.github/workflows/ci.yml`: `npm ci` → lint → build → `npm audit --omit=dev --audit-level=high`. Add `npm test` once #29 is done.
+    - Protect `main`: require a PR and a passing CI run before merging.
+    - Later: a pre-commit hook (husky + lint-staged) to catch lint errors before committing.
+33. **Keep a clean copy of the sample data.** Testing in the app keeps changing `server/data.json`. Idea: keep a `server/seed.json` and copy it over `data.json` to reset. *(added 2026-12-13)*
 
 ### 3D. Testing (start small)
 
