@@ -1,14 +1,12 @@
 import { useDispatch } from "react-redux";
-import { fetchFood, adjustQuantity, updateFood } from "./foodSlice";
-import { nanoid } from "@reduxjs/toolkit";
+import { updateFood } from "./foodSlice";
 import { Link } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {UNITS} from "./units"
 
 
 const FoodCard = ({ food, edit, onDelete, onUpdate }) => {
   const { id, name, quantity, category, cost, brand, unit } = food;
-  const [editing, setEditing] = useState(false);
   const dispatch = useDispatch();
 const [ editableFood, setEditableFood] = useState({
   name,
