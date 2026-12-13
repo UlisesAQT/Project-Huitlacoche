@@ -1,30 +1,12 @@
 import { useDispatch } from "react-redux";
-import { fetchFood, adjustQuantity, updateFood } from "./foodSlice";
-import { nanoid } from "@reduxjs/toolkit";
+import { updateFood } from "./foodSlice";
 import { Link } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
 import {UNITS} from "./units"
 
 
 const FoodCard = ({ food, edit, onDelete, onUpdate }) => {
   const { id, name, quantity, category, cost, brand, unit } = food;
-  const [editing, setEditing] = useState(false);
   const dispatch = useDispatch();
-const [ editableFood, setEditableFood] = useState({
-  name,
-  category,
-  cost,
-  brand,
-  quantity
-});
-
-
-
-useEffect(() => {
-  if (edit) {
-    setEditableFood({name, category, cost, brand, quantity})
-  }
-}, [edit]);
 
 const handleQuantityChange = (amount) => {
   const newQuantity =quantity + amount;
@@ -40,29 +22,23 @@ if (newQuantity < 0) return;
   return (
     //This is the editing view
     <>
-    { edit  ? ( // the reason why there is edit and editing is because, edit is for the toolbar and editing is the pencil edit(card)
+    { edit  ? ( // edit mode: inputs read straight from `food` (FoodList's tempInventory copy), so there's only one copy to keep in sync
       <div className="food-item">
         {edit && <button onClick={() => onDelete(id)}>X</button>}
         <div className="food-info">
+          {/* each input sends its change straight up to FoodList with onUpdate,
+              and FoodList hands the updated item back down as `food` */}
           <input
             type="text"
-            value={editableFood.name}
-            onChange={(e) => {
-              const updated = {...editableFood, name: e.target.value};
-              setEditableFood(updated);
-              onUpdate({...food, ...updated})
-            }}
+            value={food.name}
+            onChange={(e) => onUpdate({ ...food, name: e.target.value })}
             />
 
             <select
               name="category"
-              value={editableFood.category}
-              onChange={(e) => {
-                const updated = {...editableFood, category: e.target.value};
-                setEditableFood(updated);
-                onUpdate({...food, ...updated});
-              }
-            }>
+              value={food.category}
+              onChange={(e) => onUpdate({ ...food, category: e.target.value })}
+            >
               <option value="dry">Dry</option>
               <option value="refrigerated">Refrigerated</option>
               <option value="frozen">Frozen</option>
@@ -76,38 +52,28 @@ if (newQuantity < 0) return;
             <input 
             type='number'
             min='0'
-            value={editableFood.cost}
+            value={food.cost}
             onChange={(e) => {
               const value = Number(e.target.value);
-              if (value < 0) return;
-              const updated = { ...editableFood, cost: value };
-
-              setEditableFood(updated);
-              onUpdate({...food, ...updated})
+              if (value < 0) return; // ignore negative prices
+              onUpdate({ ...food, cost: value });
             }}
             />
 
-            <input 
+            <input
             type="text"
-            value={editableFood.brand}
-            onChange={
-              (e) => {
-                const updated = { ...editableFood, brand: e.target.value };
-                setEditableFood(updated);
-                onUpdate({ ...food, ...updated });
-              }}
+            value={food.brand}
+            onChange={(e) => onUpdate({ ...food, brand: e.target.value })}
             />
 
             <input
             type="number"
             min="0"
-            value={editableFood.quantity}
+            value={food.quantity}
             onChange={(e) => {
               const value = Number(e.target.value);
-              if (value < 0) return;
-              const updated = { ...editableFood, quantity: value };
-              setEditableFood(updated);
-              onUpdate({ ...food, ...updated });
+              if (value < 0) return; // ignore negative quantities
+              onUpdate({ ...food, quantity: value });
             }}
           />
         </div>

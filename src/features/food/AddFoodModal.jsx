@@ -4,7 +4,7 @@ import { addFood } from "./foodSlice";
 import { UNITS } from "./units";
 
 
-const AddFoodModal = ({ modalOpen, setModalOpen }) => {
+const AddFoodModal = ({ setModalOpen }) => {
   const dispatch = useDispatch();
   const initialFormState = {
     name: "",

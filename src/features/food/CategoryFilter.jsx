@@ -1,8 +1,8 @@
-import React, {useState} from "react";
+import React from "react";
 
 
 
-const CategoryFilter = ({categories, selectedCategory, setSelectedCategory}) => {
+const CategoryFilter = ({selectedCategory, setSelectedCategory}) => {
     return(
         <div className="category-button">
             

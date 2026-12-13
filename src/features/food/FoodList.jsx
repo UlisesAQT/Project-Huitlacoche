@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import FoodCard from './FoodCard';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import AddFoodModal from './AddFoodModal';
 import { updateFood, removeFood } from './foodSlice';
 
@@ -91,7 +91,7 @@ const FoodList = ({foodData}) => {
             )}
         </div>
         {console.log('rendering modal:', modalOpen)}
-        {modalOpen && <AddFoodModal modalOpen={modalOpen} setModalOpen={setModalOpen} />}
+        {modalOpen && <AddFoodModal setModalOpen={setModalOpen} />}
          </>
     );
 };
