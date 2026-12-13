@@ -1,0 +1,125 @@
+{
+  "food": [
+    {
+      "id": "0",
+      "name": "tortillas",
+      "quantity": 23,
+      "category": "Dry",
+      "cost": 25,
+      "brand": "la banderita"
+    },
+    {
+      "id": "1",
+      "name": "churros",
+      "quantity": 31,
+      "category": "Frozen",
+      "cost": 15,
+      "brand": "los churros"
+    },
+    {
+      "id": "2",
+      "name": "cheese",
+      "quantity": 26,
+      "category": "Refrigerated",
+      "cost": 15,
+      "brand": "cheese valley"
+    },
+    {
+      "id": "3",
+      "name": "forks",
+      "quantity": 200,
+      "category": "Dry",
+      "cost": 15,
+      "brand": "dry goods"
+    },
+    {
+      "id": "4",
+      "name": "corn",
+      "quantity": 14,
+      "category": "Refrigerated",
+      "cost": 5,
+      "brand": "corn inc"
+    },
+    {
+      "id": "5",
+      "name": "steak",
+      "quantity": 5,
+      "category": "Frozen",
+      "cost": 75,
+      "brand": "us foods"
+    },
+    {
+      "id": "6",
+      "name": "chicken",
+      "quantity": 5,
+      "category": "Frozen",
+      "cost": 75,
+      "brand": "us foods"
+    },
+    {
+      "name": "Flour Tortillas",
+      "quantity": 10,
+      "cost": 5,
+      "brand": "la tortilla",
+      "category": "dry",
+      "id": "_E6jksn"
+    },
+    {
+      "name": "plantains",
+      "quantity": 6,
+      "cost": 4,
+      "brand": "us foods",
+      "category": "frozen",
+      "id": "ctcxv0q"
+    },
+    {
+      "name": "tomatoes",
+      "quantity": 20,
+      "cost": 5,
+      "brand": "la tortilla",
+      "category": "refrigerated",
+      "id": "bkuoQnf"
+    },
+    {
+      "name": "cilantro",
+      "quantity": 20,
+      "cost": 80,
+      "brand": "cilantro",
+      "category": "refrigerated",
+      "id": "zyQeI1w"
+    },
+    {
+      "name": "chuy sayce",
+      "quantity": 400,
+      "cost": 0.95,
+      "brand": "el chuys",
+      "category": "refrigerated",
+      "id": "C0LPtcy"
+    },
+    {
+      "name": "chicken",
+      "quantity": 5,
+      "cost": 90,
+      "brand": "us foods",
+      "category": "refrigerated",
+      "id": "VmHH68i"
+    },
+    {
+      "name": "Flour Tortillas",
+      "quantity": 0,
+      "cost": 70,
+      "brand": "la tortilla",
+      "category": "dry",
+      "id": "fsbHwUz"
+    },
+    {
+      "name": "Toilet Paper",
+      "quantity": 4,
+      "cost": 14,
+      "brand": "US foods",
+      "category": "janitorial",
+      "id": "ne_q9kgy3F8"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
