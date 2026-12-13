@@ -1,5 +1,5 @@
 import {configureStore} from '@reduxjs/toolkit';
-import foodSlice from './foodSlice'
+import foodSlice from '../features/food/foodSlice'
 
 
 export const store = configureStore({

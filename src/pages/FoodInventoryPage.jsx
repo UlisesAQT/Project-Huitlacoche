@@ -1,7 +1,7 @@
 import { useSelector } from "react-redux";
-import FoodList from "../Features/foodList"
+import FoodList from "../features/food/FoodList"
 import { useState } from "react";
-import CategoryFilter from "../Components/categoryFilter";
+import CategoryFilter from "../features/food/CategoryFilter";
 
 
 

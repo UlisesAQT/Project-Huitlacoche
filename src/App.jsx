@@ -1,12 +1,12 @@
 
-import "./CSS/App.css";
-import Header from "./Components/Header";
+import "./App.css";
+import Header from "./components/Header";
 import { useDispatch, } from "react-redux";
-import {fetchFood} from '../src/App/state/foodSlice.js'
+import {fetchFood} from './features/food/foodSlice.js'
 import { useEffect } from "react";
 import { Routes, Route } from 'react-router-dom';
-import FoodInventoryPage from './Pages/FoodInventoryPage.jsx'
-import FoodCardDetailPage from './Pages/FoodCardDetailPage.jsx'
+import FoodInventoryPage from './pages/FoodInventoryPage.jsx'
+import FoodCardDetailPage from './pages/FoodCardDetailPage.jsx'
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 

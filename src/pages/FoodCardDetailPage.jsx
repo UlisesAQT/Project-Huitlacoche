@@ -1,9 +1,9 @@
 import { useParams } from "react-router-dom";
 import { useSelector,useDispatch } from "react-redux";
 import { useState, useRef } from "react";
-import { updateFood } from "../App/state/foodSlice";
-import '../CSS/FoodCardDetail.css'
-import { UNITS } from "../Components/units";
+import { updateFood } from "../features/food/foodSlice";
+import './FoodCardDetailPage.css'
+import { UNITS } from "../features/food/units";
 
 const FoodCardDetail = () => {
   const { foodCardId } = useParams();

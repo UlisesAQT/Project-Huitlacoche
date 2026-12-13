@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import FoodCard from './Food/foodCard';
+import FoodCard from './FoodCard';
 import { useSelector, useDispatch } from 'react-redux';
-import AddFoodModal from '../Components/addModal';
-import { updateFood, removeFood } from '../App/state/foodSlice';
+import AddFoodModal from './AddFoodModal';
+import { updateFood, removeFood } from './foodSlice';
 
 
 

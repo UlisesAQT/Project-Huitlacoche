@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { addFood } from "../App/state/foodSlice";
+import { addFood } from "./foodSlice";
 import { UNITS } from "./units";
 
 
