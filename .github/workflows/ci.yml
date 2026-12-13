@@ -1,0 +1,48 @@
+# CI = "continuous integration". GitHub runs these checks for us automatically,
+# so broken or unsafe code gets caught before it reaches main.
+name: CI   # the name shown next to each PR on GitHub
+
+# When to run the checks
+on:
+  pull_request:        # every time a PR is opened or gets new commits
+  push:
+    branches: [main]   # and once more on main after a PR is merged, to confirm main is still green
+
+# Only let this workflow READ the repo. If something ever went wrong,
+# it can't change our code (a security best practice).
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest   # GitHub lends us a fresh Linux computer for each run.
+                             # Linux cares about upper/lowercase, so it also catches
+                             # wrong-case imports that my Mac lets slide.
+    steps:
+      # 1. Download the repo onto that computer
+      - uses: actions/checkout@v4
+
+      # 2. Install Node, using the same version as my laptop (read from .nvmrc)
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm   # reuse downloaded packages between runs, so it's faster
+
+      # 3. Clean, exact install from package-lock.json.
+      #    If this fails, someone who clones the repo would hit the same error.
+      - name: Install packages
+        run: npm ci
+
+      # 4. Lint: catches unused code and React hook mistakes (must be 0 problems)
+      - name: Lint
+        run: npm run lint
+
+      # 5. Build: makes sure the app actually compiles
+      - name: Build
+        run: npm run build
+
+      # 6. Security audit: fails if a package that ships to users has a known
+      #    moderate, high or critical security hole. --omit=dev skips tools that
+      #    only run on my laptop (like ESLint), since users never get those.
+      - name: Security audit
+        run: npm audit --omit=dev --audit-level=moderate
