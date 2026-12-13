@@ -1,18 +1,29 @@
 # Foodie: Dev Notes
 
 These are my notes for later. They cover how I write code in this project, plus a to-do list of speed (Big O), bug, and cleanup fixes.
-Recorded 2026-10-06. Nothing here has been fixed yet.
+Recorded 2026-10-06. Last updated 2026-12-13, after the folder restructure (PR #1). Items marked ✅ are done.
 
 ---
 
 ## Part 1: My coding style (keep doing this)
 
-**Folders**
-- `App/state/`: Redux store + slices
-- `Components/`: small reusable pieces + constants (like `UNITS`)
-- `Features/`: the list and card logic
-- `Pages/`: one file per route
-- `CSS/`: plain CSS files
+**Folders** (grouped by feature, so each feature's code lives in one place)
+```
+src/
+  app/store.js           Redux store
+  features/food/         everything for food: foodSlice, FoodList, FoodCard,
+                         AddFoodModal, CategoryFilter, units.js
+  components/            small UI shared by every page (Header)
+  pages/                 one file per route, with its CSS next to it
+  App.jsx / App.css      app shell + global styles
+  main.jsx               entry point
+server/data.json         mock data for json-server (committed so the repo runs after cloning)
+docs/ERD.drawio          data diagram
+```
+- A new feature (suppliers, orders…) gets its own folder: `features/suppliers/`.
+- Component files are PascalCase and match the component name (`FoodCard.jsx`). Everything else is camelCase (`foodSlice.js`, `units.js`). Folders are lowercase.
+- Keep `.jsx` in `import App from "./App.jsx"` so it can't get mixed up with the `app/` folder.
+- My Mac ignores upper/lowercase in names. To rename `Foo` → `foo`, go through a temp name: `git mv Foo foo-tmp && git mv foo-tmp foo`.
 
 **Components**
 - Written as arrow functions: `const FoodCard = ({ food, edit }) => { ... }`
@@ -44,59 +55,55 @@ Recorded 2026-10-06. Nothing here has been fixed yet.
 
 > Quick refresher: **O(1)** = same speed no matter how much data. **O(n)** = one pass through the list. **O(n²)** = a pass through the list *for every item*. That gets slow fast.
 
-1. **Saving bulk edits is O(n²)**. In `Features/foodList.jsx`, `handleSave` loops over every item and dispatches `updateFood` for each one. `updateFood` (in `foodSlice.js`) then searches the whole list with `findIndex` to find that item. That's a loop inside a loop. It also re-renders the page once per item.
-   - **Fix:** add one `updateManyFood` reducer. It turns the edited items into a `Map` keyed by id, then replaces items in a single pass. That's O(n) and one re-render.
+1. **Saving bulk edits is slow.** In `features/food/FoodList.jsx`, `handleSave` dispatches `updateFood` for every item, even ones I didn't change. Since `updateFood` became a server thunk, that's one PUT request per item, plus a `findIndex` search through the whole list for each one (O(n²)) and a re-render per item.
+   - **Fix:** only send the items that actually changed. Later, the server could accept many items in one request, saved with a single reducer that uses a `Map` keyed by id (O(n), one re-render).
 
-2. **Unit label lookup**. `UNITS.find(...)` runs on every card in `foodCard.jsx` and `FoodCardDetailPage.jsx`. There are only 8 units, so this is low priority.
+2. **Unit label lookup**. `UNITS.find(...)` runs on every card in `FoodCard.jsx` and `FoodCardDetailPage.jsx`. There are only 8 units, so this is low priority.
    - **Fix:** a lookup object like `UNIT_LABELS = { lb: "LB", kg: "KG", ... }`, so `UNIT_LABELS[unit]` is O(1).
 
 3. **Detail page finds the item with `.find()`**, which is O(n). That's fine for now. Once the real backend (Flask/Postgres) is in place and the list gets big, look at Redux Toolkit's `createEntityAdapter`. It stores items by id, so finding one is O(1).
 
-4. **Unused work on every render**. `categories` in `FoodInventoryPage.jsx` builds a Set every render, but `CategoryFilter` never uses it.
+4. **Unused work on every render**. `categories` in `pages/FoodInventoryPage.jsx` builds a Set every render, but `CategoryFilter` never uses it.
    - **Fix:** delete it, or use it to build the dropdown options.
 
-5. **Filter cleanup** in `FoodInventoryPage.jsx`. Lowercase `selectedCategory` once, outside the loop. Also remove `|| []`, because `.filter()` always returns an array.
+5. **Filter cleanup** in `pages/FoodInventoryPage.jsx`. Lowercase `selectedCategory` once, outside the loop. Also remove `|| []`, because `.filter()` always returns an array.
 
 ### Bugs
-6. **Deleting in bulk edit doesn't stick.** `handleDelete` only removes the item from `tempInventory`. Save never removes it from Redux or the server, so it comes back. Needs a `removeFood` reducer and a DELETE thunk.
-7. **Edits and +/- quantity changes aren't saved to the server.** They only change Redux, so a page refresh loses them. Needs an update thunk (PUT/PATCH) that works like `addFood`.
-8. **`Features/Food/foodGrid.jsx` is broken and unused.** It uses a `dispatch` that doesn't exist and imports a CSS file that doesn't exist. Delete it or fix it.
-9. **`fetchFood` doesn't check `response.ok`**, but `addFood` does. Add the same check.
+6. ✅ **Deleting in bulk edit doesn't stick.** Fixed with a `removeFood` DELETE thunk (commit f943d20).
+7. ✅ **Edits and +/- quantity changes aren't saved to the server.** Fixed with an `updateFood` PUT thunk (commits 7e03866, f943d20).
+8. ✅ **`foodGrid.jsx` is broken and unused.** Deleted (commit 4aa56e9).
+9. ✅ **`fetchFood` doesn't check `response.ok`.** Added the check (commit 4aa56e9).
+30. **`useEffect` sets state in `features/food/FoodCard.jsx` (lines 23–27).** Lint flags `react-hooks/set-state-in-effect`: calling `setEditableFood` inside the effect causes an extra render, and the dependency list is missing `name`, `category`, etc. *(added 2026-12-13)*
+    - Plan this one before fixing it. There are a few ways to do it (e.g. reset the form when edit mode starts, or use a `key`).
 
 ### Cleanup
-10. The category dropdown options are copy-pasted in 4 files (addModal, categoryFilter, foodCard, FoodCardDetailPage). Make a `CATEGORIES` constant like `UNITS` and `.map()` over it.
-11. Remove unused code:
-    - the `adjustQuantity` reducer
-    - the commented-out `inventorySlice.js`
-    - in foodCard: `nanoid`, `fetchFood`, `useRef`, and the `editing` state
-    - `useSelector` in foodList
-    - `useState` in categoryFilter
-    - the reactstrap imports in Header
-12. Remove leftover `console.log`s in FoodList (one is inside the JSX), FoodInventoryPage, and FoodCardDetailPage.
-13. `addModal.jsx` writes the empty form twice. Use `useState(initialFormState)` instead.
+10. The category dropdown options are copy-pasted in 4 files (`AddFoodModal`, `CategoryFilter`, `FoodCard`, `FoodCardDetailPage`). Make a `CATEGORIES` constant like `UNITS` and `.map()` over it.
+11. Remove unused code (`npm run lint` lists these):
+    - the `adjustQuantity` reducer in `foodSlice.js`
+    - ✅ the commented-out `inventorySlice.js` (deleted in the restructure)
+    - in `FoodCard.jsx`: `nanoid`, `fetchFood`, `adjustQuantity`, `useRef`, and the `editing` state
+    - `useSelector` in `FoodList.jsx`
+    - `useState` and the `categories` prop in `CategoryFilter.jsx`
+    - the `modalOpen` prop in `AddFoodModal.jsx`
+    - ✅ the reactstrap imports in Header (commit 32644ad)
+12. Remove leftover `console.log`s in `FoodList.jsx` (one is inside the JSX), `FoodInventoryPage.jsx`, and `FoodCardDetailPage.jsx`.
+13. `AddFoodModal.jsx` writes the empty form twice. Use `useState(initialFormState)` instead.
 14. The `originalFood` ref in the detail page isn't needed, because `food` from the store already has the original values.
-15. foodList's `handleDelete` uses `item.id != id`. Change it to `!==`.
+15. ✅ `handleDelete` used `item.id != id`. Changed to `!==` (commit 4aa56e9).
 
 ---
 
 ## Part 3: Making it scalable (the bigger picture)
 
 Goal: a codebase that stays clean as it grows, and that I understand because I wrote it.
-**Suggested order:** do the quick repo-health wins (3C) first, then bugs #6 and #7 from Part 2.
+**Suggested order now:** lint cleanup (#11, #12, #30) → `CATEGORIES` constant (#10) → API address in one place (#18) → start testing (#29).
 
 ### 3A. Structure
 
-16. **Group each feature's code in one folder.** The README says `features/` holds the slices, but the code keeps them in `App/state/`. Pick this layout:
-    ```
-    src/features/food/
-      foodSlice.js
-      FoodCard.jsx
-      FoodList.jsx
-    ```
-    New features (suppliers, orders…) each get their own folder. That way I always know where things live.
+16. ✅ **Group each feature's code in one folder.** Done in PR #1. The layout is in Part 1.
 17. **Use one naming rule.**
-    - Component files are PascalCase and match the component name (`addModal.jsx` → `AddFoodModal.jsx`, `foodCard.jsx` → `FoodCard.jsx`).
-    - Everything else is camelCase.
+    - ✅ Component files are PascalCase and match the component name.
+    - Still to do: the component names inside two pages don't match their files. `FoodInventoryPage.jsx` exports `Homepage`, and `FoodCardDetailPage.jsx` exports `FoodCardDetail`.
 18. **Keep the API address in one place.** `"http://localhost:3001"` is copy-pasted in every thunk.
     - Put it in a `.env` file as `VITE_API_URL=http://localhost:3001`.
     - Read it with `import.meta.env.VITE_API_URL`.
@@ -105,7 +112,7 @@ Goal: a codebase that stays clean as it grows, and that I understand because I w
 
 ### 3B. Data (gets me ready for Flask + Postgres)
 
-20. **The server is the source of truth.** Pattern: send to the server → wait for success → then update Redux. `addFood` already works this way, so copy it for update and delete (ties into bugs #6 and #7).
+20. ✅ **The server is the source of truth.** Pattern: send to the server → wait for success → then update Redux. Add, update, and delete all work this way now.
 21. **Write down the shape of a food item once.** List every field, its type, and whether it's required (in the ERD or in a comment at the top of `foodSlice.js`). This is also half the planning for TypeScript later.
 22. **Decide what IDs look like.**
     - json-server IDs are strings.
@@ -117,14 +124,9 @@ Goal: a codebase that stays clean as it grows, and that I understand because I w
 
 ### 3C. Repo health (quick wins)
 
-24. **The mock server data isn't in git.** `.gitignore` excludes `Servers/`, so anyone who clones the repo, including a hiring manager, can't run the app. Commit a sample `data.json`.
-25. **`.gitignore` ignores itself.** Remove the `*.gitignore` line so changes to it get tracked.
-26. **Remove unused dependencies.** These packages aren't used anywhere in `src/`:
-    - `express`, `cors`, `formik`, `react-spring`
-    - `font-awesome`, `bootstrap-social`, `typeface-*`
-    - `redux-logger`
-
-    `reactstrap` is imported in three files but never actually used, and the Bootstrap CSS import is commented out. Decide whether to keep it. Fewer dependencies means less to understand and less to break.
+24. ✅ **The mock server data isn't in git.** Now committed as `server/data.json`. `npm run server` reads it.
+25. ✅ **`.gitignore` ignores itself.** Fixed, and `.gitignore` is tracked now.
+26. ✅ **Remove unused dependencies.** Done (commit 32644ad). The old Express server was deleted in the restructure too.
 27. **Run `npm run lint` before each commit.** ESLint is already set up and catches unused imports.
 28. **One fix per commit,** with a message that says *why* (e.g. "make bulk save O(n) with one reducer"). A clean history is great to show in interviews.
 
