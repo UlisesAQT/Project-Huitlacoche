@@ -1,24 +1,25 @@
-import React from "react";
+import { CATEGORIES } from "./categories";
 
+// "All" isn't a real food category, so it only belongs to the filter, not to CATEGORIES.
+// built once out here at the top of the file, not on every render
+const FILTER_OPTIONS = [{ value: "All", label: "All" }, ...CATEGORIES];
 
-
-const CategoryFilter = ({selectedCategory, setSelectedCategory}) => {
-    return(
-        <div className="category-button">
-            
-                <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}>
-                  <option value={"All"}>All</option>
-                  <option value={"dry"}>Dry</option>
-                  <option value={"frozen"}>Frozen</option>
-                  <option value={"refrigerated"}>Refrigerated</option>
-                  <option value={"paper goods"}>Paper Goods</option>
-                  <option value={"janitorial"}>Janitorial</option>
-                  <option value={"beverage"}>Beverage</option>
-                  <option value={"alcohol"}>Alcohol</option>
-                </select>
-            
-
-        </div>
-    )
-}
+// Only job: show the pills and report which one was clicked.
+// It doesn't know or care that the page saves the choice in the URL.
+const CategoryFilter = ({ selectedCategory, onSelect }) => {
+  return (
+    <div className="categoryBar">
+      {FILTER_OPTIONS.map((c) => (
+        <button
+          key={c.value}
+          className={c.value === selectedCategory ? "pill active" : "pill"}
+          onClick={() => onSelect(c.value)}
+          aria-pressed={c.value === selectedCategory}
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+};
 export default CategoryFilter;
