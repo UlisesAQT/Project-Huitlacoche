@@ -6,8 +6,25 @@
   position: relative;
 }
 
-.detail-modal .food-name {
+/* back | name | edit in one row. No absolute positioning,
+   so nothing overlaps when the screen gets narrow */
+.detail-modal .detailTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.detail-modal .detailTop .food-name {
+  flex: 1;                  /* name takes the leftover space between the buttons */
+  overflow-wrap: anywhere;  /* long names wrap instead of shoving the buttons off */
+}
+
+/* buttons keep their size, only the name squishes */
+.detail-modal .backBtn,
+.detail-modal .editBtn {
+  flex-shrink: 0;
 }
 
 .detail-modal .detail-grid {
@@ -34,8 +51,12 @@
   margin-top: 1rem;
 }
 
-.detail-modal .editBtn {
-  position: absolute;
-  top: 5%;
-  left: 5%;
+/* phones: less padding, and the details stack in 1 column instead of 2 */
+@media (max-width: 480px) {
+  .detail-modal {
+    padding: 1rem;
+  }
+  .detail-modal .detail-grid {
+    grid-template-columns: 1fr;
+  }
 }

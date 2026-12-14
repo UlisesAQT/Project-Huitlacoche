@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 import { updateFood } from "../features/food/foodSlice";
 import './FoodCardDetailPage.css'
 import { UNITS } from "../features/food/units";
+import { CATEGORIES } from "../features/food/categories";
+import BackButton from "../components/BackButton";
 
 const FoodCardDetail = () => {
   const { foodCardId } = useParams();
@@ -16,7 +18,13 @@ const FoodCardDetail = () => {
 
   if (!products.length) return <h2 className="loading">Loading...</h2>;
 
-  if (!food) return <h2>Food item not found</h2>;
+  // give the "not found" screen a way out too
+  if (!food) return (
+    <div className="textTop">
+      <BackButton />
+      <h2>Food item not found</h2>
+    </div>
+  );
   return <DetailModal food={food} />;
 };
 
@@ -71,13 +79,10 @@ const handleCancel = () => {
           value={editableFood.category}
           onChange={(e) => setEditableFood({ ...editableFood, category: e.target.value })}
         >
-          <option value="dry">Dry</option>
-          <option value="refrigerated">Refrigerated</option>
-          <option value="frozen">Frozen</option>
-          <option value="beverage">Beverage</option>
-          <option value="alcohol">Alcohol</option>
-          <option value="paper goods">Paper Goods</option>
-          <option value="janitorial">Janitorial</option>
+          {/* options come from the shared CATEGORIES list (categories.js) */}
+          {CATEGORIES.map((c) => (
+            <option key={c.value} value={c.value}>{c.label}</option>
+          ))}
         </select>
         <input
           type="number"
@@ -133,7 +138,16 @@ const handleCancel = () => {
   
   return (
     <div className="detail-modal">
-      <h1 className="food-name ">{name}</h1>
+      {/* top row: back on the left, name in the middle, edit on the right.
+          flexbox spaces them, so it adjusts to any screen size.
+          Back only shows here (view mode), so you can't leave mid-edit and lose changes */}
+      <div className="detailTop">
+        <BackButton />
+        <h1 className="food-name">{name}</h1>
+        <button className="editBtn" onClick={startEditing} aria-label="Edit item">
+          <i className="bi bi-pencil"></i>
+        </button>
+      </div>
       <div className="detail-grid">
       <p>
         <strong>Category:</strong> {category}
@@ -159,9 +173,6 @@ const handleCancel = () => {
 
 
      </div>
-     <button className="editBtn" onClick={startEditing}>
-        <i className="bi bi-pencil"></i>
-     </button>
     </div>
   );
 };
