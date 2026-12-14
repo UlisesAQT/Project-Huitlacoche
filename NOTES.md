@@ -71,7 +71,7 @@ docs/ERD.drawio          data diagram
 
 4. ✅ **Unused work on every render**. `categories` in `pages/FoodInventoryPage.jsx` built a Set every render that nothing used. Deleted (PR #3).
 
-5. **Filter cleanup** in `pages/FoodInventoryPage.jsx`. Lowercase `selectedCategory` once, outside the loop. Also remove `|| []`, because `.filter()` always returns an array.
+5. ✅ **Filter cleanup** in `pages/FoodInventoryPage.jsx`. Lowercase `selectedCategory` once, outside the loop. Also remove `|| []`, because `.filter()` always returns an array. Done (PR #6). The filter now lives in the URL (`?category=`).
 
 ### Bugs
 6. ✅ **Deleting in bulk edit doesn't stick.** Fixed with a `removeFood` DELETE thunk (commit f943d20).
@@ -83,7 +83,7 @@ docs/ERD.drawio          data diagram
     - Possible fixes: hide or disable **+ Add Food** while editing, or only reset `tempInventory` when not in edit mode. Plan it first.
 
 ### Cleanup
-10. The category dropdown options are copy-pasted in 4 files (`AddFoodModal`, `CategoryFilter`, `FoodCard`, `FoodCardDetailPage`). Make a `CATEGORIES` constant like `UNITS` and `.map()` over it.
+10. ✅ The category dropdown options were copy-pasted in 4 files. Now there's one `CATEGORIES` constant in `features/food/categories.js`, and every dropdown and the pill filter `.map()` over it (PR #6).
 11. Remove unused code:
     - the `adjustQuantity` reducer in `foodSlice.js`. Nothing dispatches it anymore, but lint can't tell because it's still exported. **← only piece left**
     - ✅ the commented-out `inventorySlice.js` (deleted in the restructure)
@@ -92,7 +92,7 @@ docs/ERD.drawio          data diagram
     - ✅ `useState` and the `categories` prop in `CategoryFilter.jsx` (PR #3)
     - ✅ the `modalOpen` prop in `AddFoodModal.jsx` (PR #3)
     - ✅ the reactstrap imports in Header (commit 32644ad)
-12. Remove leftover `console.log`s in `FoodList.jsx` (one is inside the JSX), `FoodInventoryPage.jsx`, and `FoodCardDetailPage.jsx`.
+12. Remove leftover `console.log`s in `FoodList.jsx` (2, one is inside the JSX) and `FoodCardDetailPage.jsx` (2). ✅ `FoodInventoryPage.jsx` is done (PR #6).
 13. `AddFoodModal.jsx` writes the empty form twice. Use `useState(initialFormState)` instead.
 14. The `originalFood` ref in the detail page isn't needed, because `food` from the store already has the original values.
 15. ✅ `handleDelete` used `item.id != id`. Changed to `!==` (commit 4aa56e9).
@@ -102,7 +102,7 @@ docs/ERD.drawio          data diagram
 ## Part 3: Making it scalable (the bigger picture)
 
 Goal: a codebase that stays clean as it grows, and that I understand because I wrote it.
-**Suggested order now:** remove `console.log`s (#12) → `CATEGORIES` constant (#10) → API address in one place (#18) → start testing (#29).
+**Suggested order now:** finish removing `console.log`s (#12) → API address in one place (#18) → start testing (#29).
 
 ### 3A. Structure
 
