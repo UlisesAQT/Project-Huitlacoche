@@ -1,7 +1,7 @@
 # Foodie: Dev Notes
 
 These are my notes for later. They cover how I write code in this project, plus a to-do list of speed (Big O), bug, and cleanup fixes.
-Recorded 2026-10-06. Last updated 2026-12-13, after the folder restructure (PR #1), dependency fixes (PR #2) and lint cleanup (PR #3). Items marked ✅ are done.
+Recorded 2026-10-06. Last updated 2026-12-13, after the folder restructure (PR #1), dependency fixes (PR #2), lint cleanup (PR #3), and CI + branch protection (PR #4). Items marked ✅ are done.
 
 ---
 
@@ -102,7 +102,7 @@ docs/ERD.drawio          data diagram
 ## Part 3: Making it scalable (the bigger picture)
 
 Goal: a codebase that stays clean as it grows, and that I understand because I wrote it.
-**Suggested order now:** CI + security checks (#32) → remove `console.log`s (#12) → `CATEGORIES` constant (#10) → API address in one place (#18) → start testing (#29).
+**Suggested order now:** remove `console.log`s (#12) → `CATEGORIES` constant (#10) → API address in one place (#18) → start testing (#29).
 
 ### 3A. Structure
 
@@ -135,17 +135,17 @@ Goal: a codebase that stays clean as it grows, and that I understand because I w
 26. ✅ **Remove unused dependencies.** Done (commit 32644ad). The old Express server was deleted in the restructure too.
 27. **Run `npm run lint` before each commit.** ESLint is already set up and catches unused imports.
 28. **One fix per commit,** with a message that says *why* (e.g. "make bulk save O(n) with one reducer"). A clean history is great to show in interviews.
-32. **Automatic checks on every push and PR** *(planned 2026-12-13)*
+32. ✅ **Automatic checks on every push and PR** *(planned and done 2026-12-13)*
     - ✅ Get to green first (PR #2 + PR #3):
       - `npm ci` works again (`@types/react` back to 18 to match React 18)
       - Node 22
       - React Router 6 → 7
       - `npm audit` shows 0 vulnerabilities
       - lint shows 0 problems
-    - GitHub settings (clicks only): secret scanning + push protection, Dependabot alerts + security updates, CodeQL.
-    - `.github/workflows/ci.yml`: `npm ci` → lint → build → `npm audit --omit=dev --audit-level=high`. Add `npm test` once #29 is done.
-    - Protect `main`: require a PR and a passing CI run before merging.
-    - Later: a pre-commit hook (husky + lint-staged) to catch lint errors before committing.
+    - ✅ GitHub settings (clicks only): secret scanning + push protection, Dependabot alerts + security updates, CodeQL.
+    - ✅ `.github/workflows/ci.yml` (PR #4): `npm ci` → lint → build → `npm audit --omit=dev --audit-level=moderate`. **Still to do:** add `npm test` once #29 is done.
+    - ✅ Protect `main` with the "Protect Main" ruleset: a PR and a passing "checks" run are required, with no deletes and no force pushes. A direct push was tested and GitHub refused it.
+    - Still to do, later: a pre-commit hook (husky + lint-staged) to catch lint errors before committing.
 33. **Keep a clean copy of the sample data.** Testing in the app keeps changing `server/data.json`. Idea: keep a `server/seed.json` and copy it over `data.json` to reset. *(added 2026-12-13)*
 
 ### 3D. Testing (start small)
