@@ -1,3 +1,9 @@
+/* header height saved once, so the sticky filter knows where to stick.
+   measured in devtools (nav.header = 69px tall on desktop) */
+:root {
+  --header-h: 69px;
+}
+
 body {
   font-family: "Open Sans", sans-serif;
   margin: 0;
@@ -233,6 +239,11 @@ padding: 8px 12px;
   z-index: 100;
 }
 
+/* no default h1 margin, so the header height stays predictable for --header-h */
+.header h1 {
+  margin: 0;
+}
+
 .header h1 a {
   color: white;
   text-decoration: none;
@@ -251,4 +262,51 @@ padding: 8px 12px;
 a {
   color: inherit;
   text-decoration: none;
+}
+/* sticky pill bar, centered right under "Food inventory" */
+.categoryBar {
+  position: sticky;
+  top: var(--header-h);   /* stick right under the sticky header, not behind it */
+  z-index: 50;            /* above the cards, below the header (100) */
+  background: white;      /* so cards don't show through while scrolling */
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  margin-bottom: 1rem;
+}
+
+.pill {
+  padding: 6px 14px;
+  white-space: nowrap;    /* "Paper Goods" never breaks onto 2 lines */
+}
+
+/* 2 classes beats the global button:hover, so the active pill stays blue on hover */
+.pill.active {
+  background: #3046c5;    /* same blue as your h2 */
+  border-color: #3046c5;
+  color: white;
+}
+
+/* phones: one row you swipe sideways instead of 3 rows eating the screen.
+   flex-start, because centered + overflow cuts off the left pills */
+@media (max-width: 600px) {
+  :root {
+    --header-h: 50px;     /* measured on iPhone SE: nav.header = 50px tall */
+  }
+  .header {
+    padding: 0.75rem 1rem;
+  }
+  .header h1 {
+    font-size: 1.4rem;
+  }
+  .header h3 {
+    font-size: 0.9rem;
+  }
+  .categoryBar {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
 }

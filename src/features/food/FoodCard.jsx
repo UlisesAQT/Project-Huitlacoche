@@ -2,6 +2,7 @@ import { useDispatch } from "react-redux";
 import { updateFood } from "./foodSlice";
 import { Link } from "react-router-dom";
 import {UNITS} from "./units"
+import { CATEGORIES } from "./categories";
 
 
 const FoodCard = ({ food, edit, onDelete, onUpdate }) => {
@@ -39,14 +40,10 @@ if (newQuantity < 0) return;
               value={food.category}
               onChange={(e) => onUpdate({ ...food, category: e.target.value })}
             >
-              <option value="dry">Dry</option>
-              <option value="refrigerated">Refrigerated</option>
-              <option value="frozen">Frozen</option>
-              <option value="beverage">Beverage</option>
-              <option value="alcohol">Alcohol</option>
-              <option value="paper goods">Paper Goods</option>
-              <option value="janitorial">Janitorial</option>
-
+              {/* options come from the shared CATEGORIES list (categories.js) */}
+              {CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
               </select>
             
             <input 

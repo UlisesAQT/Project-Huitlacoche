@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { addFood } from "./foodSlice";
 import { UNITS } from "./units";
+import { CATEGORIES } from "./categories";
 
 
 const AddFoodModal = ({ setModalOpen }) => {
@@ -91,13 +92,10 @@ const AddFoodModal = ({ setModalOpen }) => {
         </label>
         <label>Category:
           <select name="category" value={formData.category} onChange={handleChange}>
-            <option value="dry">Dry</option>
-            <option value="refrigerated">Refrigerated</option>
-            <option value="frozen">Frozen</option>
-            <option value="beverage">Beverage</option>
-            <option value="alcohol">Alcohol</option>
-            <option value="paper goods">Paper Goods</option>
-            <option value="janitorial">Janitorial</option>
+            {/* options come from the shared CATEGORIES list (categories.js) */}
+            {CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>{c.label}</option>
+            ))}
           </select>
         </label>
         {(formData.category === "frozen" || formData.category === "refrigerated") && (
