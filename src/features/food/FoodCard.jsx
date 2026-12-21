@@ -77,9 +77,9 @@ if (newQuantity < 0) return;
       </div>
     ): ( // this is the normal non editing view
        <div className="food_item">
-      <Link to={`/directory/${id}`} className="text-decoration-none text-dark">
+      <Link to={`/directory/${id}`}>
         <div className="food-info">
-          <h3 className="food-name ms-5">{name}</h3>
+          <h3 className="food-name">{name}</h3>
           <p>
             <strong>Category:</strong> {category}
           </p>
@@ -91,7 +91,7 @@ if (newQuantity < 0) return;
           </p>
         </div>
       </Link>
-      <div className=" quantityRow ms-2">
+      <div className="quantityRow">
         <button className="quantityBtn" onClick={() => handleQuantityChange(-1)}>
           -
         </button>

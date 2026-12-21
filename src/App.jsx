@@ -1,4 +1,6 @@
 
+// theme FIRST: App.css uses its variables, so they have to exist before App.css loads
+import "./styles/theme.css";
 import "./App.css";
 import Header from "./components/Header";
 import { useDispatch, } from "react-redux";
