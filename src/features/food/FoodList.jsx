@@ -87,7 +87,7 @@ const FoodList = ({foodData}) => {
                     <FoodCard key={item.id || item.name} food={item} edit={editMode} onDelete={handleDelete} onSave={handleSave} onCancel={handleCancel} onUpdate={handleUpdate} />
                 ))
             ) : (
-                <p className="text-center">No food found. Checking the pantry...</p>
+                <p className="emptyMsg">No food found. Checking the pantry...</p>
             )}
         </div>
         {console.log('rendering modal:', modalOpen)}

@@ -1,0 +1,36 @@
+/* theme.css: the ONE place the app's look is defined.
+   Every other CSS file uses these names (var(--color-cacao)) instead of typing hex codes,
+   so changing a color here changes it everywhere. Same idea as CATEGORIES in categories.js. */
+
+:root {
+  /* ---- main colors ---- */
+  --color-cacao: #4E3424;       /* primary buttons, active pill, header block */
+  --color-ochre: #C99A2E;       /* + button, small accents */
+  --color-terracotta: #B5552E;  /* accent */
+  --color-olive: #6E7B3A;       /* accent */
+  --color-sand: #F6EFE3;        /* soft backgrounds (quantity row, header bar) */
+  --color-ink: #1F1B16;         /* text + outlines (softer than pure black) */
+  --color-muted: #5C554C;       /* small grey text (brand, labels) */
+  --color-danger: #8F3F1F;      /* delete buttons, errors */
+  --color-white: #FFFFFF;       /* cards */
+
+  /* ---- category badges: light tint background + dark text (used in Phase 3) ---- */
+  --badge-dry-bg: #F5E6C4;          --badge-dry-fg: #6B4A0F;
+  --badge-refrigerated-bg: #DCE7E4; --badge-refrigerated-fg: #2F4F4A;
+  --badge-frozen-bg: #E4DDEA;       --badge-frozen-fg: #46385A;
+  --badge-beverage-bg: #F4DDD2;     --badge-beverage-fg: #7A3518;
+  --badge-alcohol-bg: #EEDAE0;      --badge-alcohol-fg: #6A2E3D;
+  --badge-paper-bg: #E8E3DC;        --badge-paper-fg: #4C443B;
+  --badge-janitorial-bg: #E3E7D0;   --badge-janitorial-fg: #424A1E;
+
+  /* ---- fonts (loaded by the Google Fonts link in index.html) ---- */
+  --font-display: "Fredoka", sans-serif;          /* headings */
+  --font-body: "DM Sans", system-ui, sans-serif;  /* everything else */
+
+  /* ---- shapes (the "sticker" look from the mockup) ---- */
+  --outline: 2px solid var(--color-ink);   /* a variable can use another variable */
+  --shadow-pop: 4px 4px 0 var(--color-ink);
+  --radius-card: 18px;
+  --radius-input: 12px;
+  --radius-pill: 999px;
+}

@@ -1,48 +1,27 @@
 /* header height saved once, so the sticky filter knows where to stick.
-   measured in devtools (nav.header = 69px tall on desktop) */
+   re-measured after switching to Fredoka (nav.header = 71px tall on desktop).
+   if the header's font or padding changes, measure again */
 :root {
-  --header-h: 69px;
+  --header-h: 71px;
 }
 
+/* every color/font below comes from src/styles/theme.css (imported first in App.jsx) */
 body {
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-body);
+  color: var(--color-ink);
   margin: 0;
   padding: 0;
 }
 
 h1,
 h2,
-h3,
-.card-body > .card-title {
-  font-family: "Lobster";
+h3 {
+  font-family: var(--font-display);
   text-align: center;
 }
 
-
-
 h2 {
-  color: #3046c5;
-}
-
-
-.page-enter {
-  opacity: 0;
-  transform: translateX(-100%);
-}
-
-.page-enter-active {
-  opacity: 1;
-  transform: translateX(0%);
-  transition: 300ms ease-out;
-}
-
-.page-exit {
-  opacity: 1;
-}
-
-.page-exit-active {
-  opacity: 0;
-  transition: 300ms ease-in;
+  color: var(--color-cacao);
 }
 
 .foodGrid {
@@ -54,18 +33,11 @@ h2 {
 .food_item {
   padding: 1rem;
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--color-white);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-
-.food-img {
-  width: 100%;
-  height: 130px;
-  object-fit: cover;
-  border-radius: 8px;
 }
 
 .food-info {
@@ -79,20 +51,17 @@ h2 {
   font-size: 1.2rem;
   font-weight: bold;
 }
+/* the !important goes away in Phase 3 when the cards get rebuilt */
 .foodGrid button {
- border-radius: 17px !important;
-  border: black;
+  border-radius: 17px !important;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   border: 1px solid rgba(15, 15, 15, 0.1);
   padding: 8px 14px;
-  
 }
 
-
-
 button {
-  background: white;
+  background: var(--color-white);
   border: 1px solid rgba(15, 15, 15, 0.1);
   padding: 8px 14px;
   border-radius: 999px  ;
@@ -135,24 +104,23 @@ button:active {
   gap: 10px;
 }
 
+/* full-screen dark layer behind the Add Food modal.
+   no !important needed: nothing else in the app competes with these rules */
 .custom-overlay {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  background: rgba(0, 0, 0, 0.7) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  z-index: 9999 !important;
-
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(31, 27, 22, 0.7);  /* ink color at 70%, instead of pure black */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
 }
 
-
-
 .custom-modal {
-  background: white;
+  background: var(--color-white);
   padding: 30px;
   border-radius: 12px;
   width: 400px;
@@ -201,7 +169,7 @@ padding: 8px 12px;
 }
 
 .error {
-  color: red;
+  color: var(--color-danger);
   margin-bottom: 10px;
 }
 
@@ -233,7 +201,7 @@ padding: 8px 12px;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background-image: linear-gradient(to right, #5637dd, #3046c5, #510e5a);
+  background: var(--color-cacao);  /* temporary, until the Split header in Phase 3 */
   position: sticky;
   top: 0;
   z-index: 100;
@@ -245,12 +213,12 @@ padding: 8px 12px;
 }
 
 .header h1 a {
-  color: white;
+  color: var(--color-white);
   text-decoration: none;
 }
 
 .header h3 {
-  color: white;
+  color: var(--color-white);
   margin: 0;
 }
 
@@ -268,7 +236,7 @@ a {
   position: sticky;
   top: var(--header-h);   /* stick right under the sticky header, not behind it */
   z-index: 50;            /* above the cards, below the header (100) */
-  background: white;      /* so cards don't show through while scrolling */
+  background: var(--color-white);  /* so cards don't show through while scrolling */
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -282,18 +250,24 @@ a {
   white-space: nowrap;    /* "Paper Goods" never breaks onto 2 lines */
 }
 
-/* 2 classes beats the global button:hover, so the active pill stays blue on hover */
+/* 2 classes beats the global button:hover, so the active pill stays cacao on hover */
 .pill.active {
-  background: #3046c5;    /* same blue as your h2 */
-  border-color: #3046c5;
-  color: white;
+  background: var(--color-cacao);
+  border-color: var(--color-cacao);
+  color: var(--color-white);
+}
+
+/* "No food found" message under the grid (replaces Bootstrap's text-center) */
+.emptyMsg {
+  text-align: center;
+  color: var(--color-muted);
 }
 
 /* phones: one row you swipe sideways instead of 3 rows eating the screen.
    flex-start, because centered + overflow cuts off the left pills */
 @media (max-width: 600px) {
   :root {
-    --header-h: 50px;     /* measured on iPhone SE: nav.header = 50px tall */
+    --header-h: 51px;     /* measured at 375px wide with Fredoka: nav.header = 51px tall */
   }
   .header {
     padding: 0.75rem 1rem;
